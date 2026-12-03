@@ -21,9 +21,10 @@
 
 - **Consistency.** After saving an article, the learner sees it in the library on refresh.
 - **Availability during AI outages.** Learners can still open the library, save by starting study, open maps, and view completed work. Answers remain saved and the session shows pending or failed grading.
-- **Safe write retries.** Use idempotency keys for session creation and recall and scenario submissions. The review ID enforces one answer per review. Repeated job processing must preserve one scenario assignment per recall submission and one review per scenario submission.
-- **Bounded grading.** Time out model calls and record `retryable_failed` on timeout. The MVP exposes that status through the session endpoint. A manual grading retry endpoint is deferred.
-- **Resumability.** Persist submitted answers, assessment results, and stage transitions as each step completes. Draft autosave is an open decision.
+- **Safe write retries.** Use idempotency keys for session creation and recall, scenario, and review submissions. Retrying the same request returns the existing record and current status. A grading retry uses the saved attempt and cannot create a duplicate follow-up review.
+- **Bounded model calls.** Apply a timeout and record a retryable failure when grading times out.
+- **Resumability.** Persist submitted answers, assessments, scenario attempts, and the current stage as each step completes.
+- **Asynchronous grading of recall answers** - The API saves the answer and records it as pending grading in the **same PostgreSQL transaction**. After the commit, it returns `202 Accepted` with the attempt ID. A worker grades the saved answer and records either `completed` with feedback or `retryable_failed`. The UI checks the attempt status and can resume checking it after a refresh.
 
 ### Initial latency targets
 
@@ -35,4 +36,4 @@
 | Show knowledge-gap feedback | < 5 seconds | Submission to visible feedback, including worker wait, model latency, and status polling. Validate with the chosen model. |
 | Return an assigned scenario | < 500 ms | Session read after recall grading has persisted the assignment. |
 
-For the failure case, force a model timeout, refresh the session, and verify that the original answer and grading failure are still visible. Replaying the original submission must preserve a single saved submission and grading job.
+For the failure case, force a model timeout, refresh the session, and verify that the original answer and grading failure are still visible.
