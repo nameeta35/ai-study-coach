@@ -21,3 +21,4 @@ Practical engineering scenarios help reinforce what they’ve learned and give t
 
 - [Architecture and requirements](docs/architecture.md)
 - [Proposed API contracts](docs/api.md)
+- [API flow diagrams](docs/api-diagrams.md)
