@@ -4,9 +4,9 @@ An AI study coach for backend and platform engineers preparing for system design
 
 ## Inspiration
 
-While studying distributed systems and preparing for interviews, I could follow a technical article and still struggle to explain the concept from memory or apply it to an unfamiliar incident. I wanted a way to keep the articles I studied, see which ideas I could explain on my own, and practice the ones I was still getting wrong.
+I’m building the Study Coach to help engineers understand a technical concept, remember it, and use it in their day-to-day work. Visual explanations make it easier to see how the pieces fit together. Active recall reminders prompt engineers to revisit a concept, and short tests ask them to explain it from memory. AI reviews their answers against a rubric and points out specific gaps in their understanding.
 
-The first lesson uses Kubernetes health checks. If a learner confuses readiness with liveness, the coach assigns a checkout incident where pods stop receiving traffic while restart counts stay flat. A later review asks them to apply the same distinction in a different service.
+Practical engineering scenarios help reinforce what they’ve learned and give them practice applying it on the job. For example, after studying Kubernetes health checks, a learner can use the distinction between readiness and liveness to investigate why a service stopped sending traffic to some pods even though their containers kept running.
 
 ## MVP roadmap
 
