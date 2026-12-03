@@ -1,6 +1,6 @@
 # MVP API contracts
 
-**Status: Proposed.** These six endpoints support the first Kubernetes study flow. Each request uses the signed-in learner’s identity. The API scopes library entries, sessions, and reviews to that learner.
+**Status: Proposed.** These six endpoints support the first study flow. Each request uses the signed-in learner’s identity. The API scopes library entries, sessions, and reviews to that learner.
 
 | Feature | Endpoint | Input | Output | PostgreSQL resources |
 | --- | --- | --- | --- | --- |
