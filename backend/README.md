@@ -54,3 +54,34 @@ The database URL for development is
 
 To stop PostgreSQL, run `docker compose down` from the repository root.
 The named volume preserves PostgreSQL data across restarts.
+
+## Verify the article library
+
+With PostgreSQL running, apply the migration from the repository root. It can
+also be applied to an existing local database.
+
+```sh
+docker compose exec -T db psql -v ON_ERROR_STOP=1 -U study_coach -d study_coach \
+  < backend/migrations/001_article_library.sql
+```
+
+Set the development database and learner in the same terminal you use to start
+the API. Activate `.venv` and reinstall dependencies if this checkout is new
+since you last started the API.
+
+```sh
+export DATABASE_URL=postgresql://study_coach:study_coach_dev@127.0.0.1:5432/study_coach
+export STUDY_COACH_DEV_LEARNER_ID=local-learner
+cd backend
+python -m uvicorn study_coach.main:app --host 127.0.0.1 --port 8000
+```
+
+In a second terminal, run:
+
+```sh
+curl -fsS http://127.0.0.1:8000/articles
+```
+
+Expect a JSON array containing `article_k8s_health_checks`. The learner ID
+is server-configured for local development. Keep the API bound to loopback
+until authentication is added.
