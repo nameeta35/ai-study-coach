@@ -4,8 +4,7 @@ Use Python 3.12 for the API and Docker Compose v2 for PostgreSQL.
 
 ## Install dependencies and run the test
 
-Open a terminal at the repository root. In GitHub Codespaces, that is
-`/workspaces/ai-study-coach`. On your computer, use the root of your local checkout.
+Open a terminal at the repository root.
 
 ```sh
 python3.12 --version
@@ -23,14 +22,11 @@ and runs independently of Uvicorn and PostgreSQL.
 
 ## Start the API and check its health
 
-From the repository root, with the virtual environment active, run:
-
 ```sh
 cd backend
 python -m uvicorn study_coach.main:app --host 127.0.0.1 --port 8000
 ```
 
-In Codespaces, the backend directory is `/workspaces/ai-study-coach/backend`.
 Leave Uvicorn running and open a second terminal in the same Codespace or on
 the same machine:
 
@@ -38,13 +34,11 @@ the same machine:
 curl -fsS -i http://127.0.0.1:8000/health
 ```
 
-Expect HTTP `200 OK` and the JSON body `{"status":"ok"}`. This endpoint
-checks the API process. Press **Ctrl+C** in the first terminal to stop Uvicorn.
+Expect HTTP `200 OK` and the JSON body `{"status":"ok"}`. 
 
 ## Start PostgreSQL and verify a query
 
 Run these commands from the repository root, where `compose.yaml` lives.
-If your terminal is still in `backend`, run `cd ..` first.
 
 ```sh
 docker compose up -d --wait db
@@ -53,8 +47,7 @@ docker compose exec -T db psql -U study_coach -d study_coach -c 'SELECT 1'
 ```
 
 Expect the `db` container to be healthy and the SQL query to return one row
-with the value `1`. The API health check, container health, and SQL query were
-verified in GitHub Codespaces.
+with the value `1`. 
 
 The database URL for development is
 `postgresql://study_coach:study_coach_dev@127.0.0.1:5432/study_coach`.
