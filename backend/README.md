@@ -54,3 +54,34 @@ The database URL for development is
 
 To stop PostgreSQL, run `docker compose down` from the repository root.
 The named volume preserves PostgreSQL data across restarts.
+
+## Verify the article library
+
+With PostgreSQL running, activate the virtual environment and install the
+dependencies from the repository root. The initial Alembic migration creates
+the article tables with UUID article IDs and seeds the starter article.
+
+```sh
+python -m pip install -r backend/requirements-dev.txt
+export DATABASE_URL=postgresql://study_coach:study_coach_dev@127.0.0.1:5432/study_coach
+python -m alembic -c backend/alembic.ini upgrade head
+```
+
+Use the same database URL when starting the API.
+
+```sh
+export STUDY_COACH_DEV_LEARNER_ID=local-learner
+cd backend
+python -m uvicorn study_coach.main:app --host 127.0.0.1 --port 8000
+```
+
+In a second terminal, run:
+
+```sh
+curl -fsS http://127.0.0.1:8000/articles
+```
+
+Expect a JSON array containing the Kubernetes health checks starter article
+with ID `6138fc2e-e324-4f9f-b260-2863725a5261`. The learner ID
+is server-configured for local development. Keep the API bound to loopback
+until authentication is added.
