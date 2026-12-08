@@ -13,7 +13,7 @@
 
 ## Start and resume
 
-Start a session with `POST /sessions`, an `Idempotency-Key` header, and a body such as `{"article_id":"article_k8s_health_checks"}`. On success the API returns `{"session_id":"session_123"}`. Repeating the same request with the same key returns the existing session.
+Start a session with `POST /sessions`, an `Idempotency-Key` header, and a body such as `{"article_id":"6138fc2e-e324-4f9f-b260-2863725a5261"}`. On success the API returns `{"session_id":"session_123"}`. Repeating the same request with the same key returns the existing session.
 
 `GET /sessions/session_123` initially returns the mental map and recall prompts. After a submission, the same endpoint returns its grading status. When grading completes, the snapshot includes feedback and whatever is ready next: an assigned scenario, a review date, or a due review prompt with its ID.
 

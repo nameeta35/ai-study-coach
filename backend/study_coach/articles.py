@@ -1,37 +1,44 @@
 import logging
 import os
 
-import psycopg
+from uuid import UUID
+
 from fastapi import APIRouter, HTTPException
-from psycopg.rows import dict_row
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
+from sqlalchemy import or_, select
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from study_coach.db import database_engine
+from study_coach.models import ArticleRecord, LibraryEntry
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
 
 class Article(BaseModel):
-    id: str
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
     title: str
     url: str
     is_starter: bool
 
 
 def list_library_articles(database_url: str, learner_id: str) -> list[Article]:
-    with psycopg.connect(database_url, connect_timeout=3, row_factory=dict_row) as connection:
-        rows = connection.execute(
-            """
-            SELECT a.id, a.title, a.url, a.is_starter
-            FROM articles AS a
-            WHERE a.is_starter OR EXISTS (
-                SELECT 1 FROM library_entries AS entry
-                WHERE entry.article_id = a.id AND entry.learner_id = %s
-            )
-            ORDER BY a.is_starter DESC, a.title, a.id
-            """,
-            (learner_id,),
-        ).fetchall()
-    return [Article.model_validate(row) for row in rows]
+    saved_by_learner = (
+        select(LibraryEntry.article_id)
+        .where(LibraryEntry.article_id == ArticleRecord.id, LibraryEntry.learner_id == learner_id)
+        .exists()
+    )
+    statement = (
+        select(ArticleRecord)
+        .where(or_(ArticleRecord.is_starter, saved_by_learner))
+        .order_by(ArticleRecord.is_starter.desc(), ArticleRecord.title, ArticleRecord.id)
+    )
+
+    with Session(database_engine(database_url)) as session:
+        return [Article.model_validate(record) for record in session.scalars(statement)]
 
 
 @router.get("/articles")
@@ -44,6 +51,6 @@ def list_articles() -> list[Article]:
 
     try:
         return list_library_articles(database_url, learner_id)
-    except psycopg.Error as exc:
+    except SQLAlchemyError as exc:
         logger.warning("Article library query failed (%s)", type(exc).__name__)
         raise HTTPException(status_code=503, detail="Article library is unavailable") from exc
