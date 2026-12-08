@@ -4,8 +4,8 @@ import os
 from fastapi import APIRouter, HTTPException
 from sqlalchemy.exc import SQLAlchemyError
 
-from study_coach.article_library.repository import list_library_articles
 from study_coach.article_library.schemas import ArticleResponse
+from study_coach.repositories.article_library import list_library_articles
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
