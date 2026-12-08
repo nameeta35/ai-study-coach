@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from study_coach.articles import router as articles_router
+from study_coach.article_library.router import router as articles_router
 
 app = FastAPI(title="Study Coach")
 app.include_router(articles_router)
