@@ -58,9 +58,8 @@ The named volume preserves PostgreSQL data across restarts.
 ## Verify the article library
 
 With PostgreSQL running, activate the virtual environment and install the
-dependencies from the repository root. Alembic creates the article tables in
-a fresh database and converts existing text article IDs and saved references
-if the original SQL migration was already applied.
+dependencies from the repository root. The initial Alembic migration creates
+the article tables with UUID article IDs and seeds the starter article.
 
 ```sh
 python -m pip install -r backend/requirements-dev.txt
