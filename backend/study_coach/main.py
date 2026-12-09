@@ -1,9 +1,11 @@
 from fastapi import FastAPI
 
 from study_coach.article_library.router import router as articles_router
+from study_coach.study_sessions.router import router as sessions_router
 
 app = FastAPI(title="Study Coach")
 app.include_router(articles_router)
+app.include_router(sessions_router)
 
 
 @app.get("/health")
