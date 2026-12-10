@@ -5,12 +5,8 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from study_coach.db import database_engine
-from study_coach.exceptions import IdempotencyConflict
+from study_coach.exceptions import ArticleNotFound, IdempotencyConflict
 from study_coach.models import ArticleRecord, LibraryEntry, StudySession
-
-
-class ArticleNotFound(Exception):
-    pass
 
 
 def start_session(database_url: str, learner_id: str, article_id: UUID, key: str) -> UUID:

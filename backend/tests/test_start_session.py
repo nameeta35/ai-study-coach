@@ -4,11 +4,9 @@ from unittest.mock import patch
 from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
-from sqlalchemy.exc import SQLAlchemyError
 
 from study_coach.main import app
-from study_coach.exceptions import IdempotencyConflict
-from study_coach.repositories.study_sessions import ArticleNotFound
+from study_coach.exceptions import ArticleNotFound, DatabaseException, IdempotencyConflict
 
 ARTICLE_ID = "6138fc2e-e324-4f9f-b260-2863725a5261"
 
@@ -56,7 +54,7 @@ class StartSessionTest(TestCase):
         for exception, status_code in (
             (ArticleNotFound, 404),
             (IdempotencyConflict, 409),
-            (SQLAlchemyError, 503),
+            (DatabaseException, 503),
         ):
             with self.subTest(exception=exception):
                 self.start_session.side_effect = exception

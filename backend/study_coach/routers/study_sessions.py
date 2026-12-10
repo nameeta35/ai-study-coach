@@ -5,13 +5,9 @@ from uuid import UUID
 
 from fastapi import APIRouter, Header, HTTPException, status
 from pydantic import BaseModel
-from sqlalchemy.exc import SQLAlchemyError
 
-from study_coach.exceptions import IdempotencyConflict
-from study_coach.repositories.study_sessions import (
-    ArticleNotFound,
-    start_session,
-)
+from study_coach.exceptions import ArticleNotFound, DatabaseException, IdempotencyConflict
+from study_coach.repositories.study_sessions import start_session
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -43,7 +39,7 @@ def create_session(
         raise HTTPException(status_code=404, detail="Article not found") from exc
     except IdempotencyConflict as exc:
         raise HTTPException(status_code=409, detail="Idempotency key was used for another article") from exc
-    except SQLAlchemyError as exc:
+    except DatabaseException as exc:
         logger.warning("Study session creation failed (%s)", type(exc).__name__)
         raise HTTPException(status_code=503, detail="Study sessions are unavailable") from exc
 

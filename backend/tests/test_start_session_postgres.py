@@ -5,12 +5,11 @@ from unittest import TestCase, skipUnless
 from uuid import UUID, uuid4
 
 from sqlalchemy import delete, event, select
-from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from study_coach.db import database_engine
 from study_coach.models import LibraryEntry, StudySession
-from study_coach.exceptions import IdempotencyConflict
+from study_coach.exceptions import DatabaseException, IdempotencyConflict
 from study_coach.repositories.study_sessions import start_session
 
 DATABASE_URL = os.getenv("STUDY_COACH_TEST_DATABASE_URL")
@@ -62,11 +61,11 @@ class StartSessionPostgresTest(TestCase):
     def test_library_write_failure_rolls_back_session(self):
         def fail_library_insert(_conn, _cursor, statement, *_):
             if statement.startswith("INSERT INTO library_entries"):
-                raise SQLAlchemyError("simulated library write failure")
+                raise DatabaseException("simulated library write failure")
 
         event.listen(self.engine, "before_cursor_execute", fail_library_insert)
         try:
-            with self.assertRaises(SQLAlchemyError):
+            with self.assertRaises(DatabaseException):
                 start_session(DATABASE_URL, self.learner_id, STARTER_ID, "key")
         finally:
             event.remove(self.engine, "before_cursor_execute", fail_library_insert)
