@@ -24,9 +24,12 @@ def start_session(database_url: str, learner_id: str, article_id: UUID, key: str
         existing = db.scalar(existing_session)
         if existing is None:
             article = db.get(ArticleRecord, article_id)
-            saved_entry = db.get(LibraryEntry, (learner_id, article_id))
-            if article is None or not (article.is_starter or saved_entry is not None):
+            if article is None:
                 raise ArticleNotFound
+            if not article.is_starter:
+                saved_entry = db.get(LibraryEntry, (learner_id, article_id))
+                if saved_entry is None:
+                    raise ArticleNotFound
 
             session_id = db.scalar(
                 insert(StudySession)
