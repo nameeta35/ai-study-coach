@@ -5,8 +5,8 @@ from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
 
-from study_coach.main import app
 from study_coach.exceptions import ArticleNotFound, DatabaseException, IdempotencyConflict
+from study_coach.main import app
 
 ARTICLE_ID = "6138fc2e-e324-4f9f-b260-2863725a5261"
 
@@ -51,10 +51,10 @@ class StartSessionTest(TestCase):
         self.start_session.assert_not_called()
 
     def test_maps_repository_errors(self):
-        for exception, status_code in (
-            (ArticleNotFound, 404),
-            (IdempotencyConflict, 409),
-            (DatabaseException, 503),
+        for exception, status_code, detail in (
+            (ArticleNotFound, 404, "Article not found"),
+            (IdempotencyConflict, 409, "This idempotency key was already used for a different request."),
+            (DatabaseException, 503, "Study sessions are unavailable"),
         ):
             with self.subTest(exception=exception):
                 self.start_session.side_effect = exception
@@ -63,3 +63,4 @@ class StartSessionTest(TestCase):
                     headers={"Idempotency-Key": "start-1"},
                 )
                 self.assertEqual(response.status_code, status_code)
+                self.assertEqual(response.json(), {"detail": detail})

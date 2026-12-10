@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Header, HTTPException, status
 
-from study_coach.exceptions import ArticleNotFound, DatabaseException, IdempotencyConflict
+from study_coach.exceptions import ArticleNotFound, DatabaseException
 from study_coach.repositories.study_sessions import start_session
 from study_coach.schemas.start_session_request import StartSessionRequest
 from study_coach.schemas.start_session_response import StartSessionResponse
@@ -29,8 +29,6 @@ def create_session(
         session_id = start_session(database_url, learner_id, request.article_id, idempotency_key)
     except ArticleNotFound as exc:
         raise HTTPException(status_code=404, detail="Article not found") from exc
-    except IdempotencyConflict as exc:
-        raise HTTPException(status_code=409, detail="Idempotency key was used for another article") from exc
     except DatabaseException as exc:
         logger.warning("Study session creation failed (%s)", type(exc).__name__)
         raise HTTPException(status_code=503, detail="Study sessions are unavailable") from exc
