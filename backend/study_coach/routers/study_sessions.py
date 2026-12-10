@@ -1,24 +1,16 @@
 import logging
 import os
 from typing import Annotated
-from uuid import UUID
 
 from fastapi import APIRouter, Header, HTTPException, status
-from pydantic import BaseModel
 
 from study_coach.exceptions import ArticleNotFound, DatabaseException, IdempotencyConflict
 from study_coach.repositories.study_sessions import start_session
+from study_coach.schemas.start_session_request import StartSessionRequest
+from study_coach.schemas.start_session_response import StartSessionResponse
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
-
-
-class StartSessionRequest(BaseModel):
-    article_id: UUID
-
-
-class StartSessionResponse(BaseModel):
-    session_id: UUID
 
 
 @router.post("/sessions", status_code=status.HTTP_201_CREATED)
