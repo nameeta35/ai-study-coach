@@ -7,9 +7,9 @@ from fastapi import APIRouter, Header, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy.exc import SQLAlchemyError
 
+from study_coach.exceptions import IdempotencyConflict
 from study_coach.repositories.study_sessions import (
     ArticleNotFound,
-    IdempotencyConflict,
     start_session,
 )
 

@@ -5,14 +5,11 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from study_coach.db import database_engine
+from study_coach.exceptions import IdempotencyConflict
 from study_coach.models import ArticleRecord, LibraryEntry, StudySession
 
 
 class ArticleNotFound(Exception):
-    pass
-
-
-class IdempotencyConflict(Exception):
     pass
 
 

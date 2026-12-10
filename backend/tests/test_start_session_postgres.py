@@ -10,7 +10,8 @@ from sqlalchemy.orm import Session
 
 from study_coach.db import database_engine
 from study_coach.models import LibraryEntry, StudySession
-from study_coach.repositories.study_sessions import IdempotencyConflict, start_session
+from study_coach.exceptions import IdempotencyConflict
+from study_coach.repositories.study_sessions import start_session
 
 DATABASE_URL = os.getenv("STUDY_COACH_TEST_DATABASE_URL")
 STARTER_ID = UUID("6138fc2e-e324-4f9f-b260-2863725a5261")

@@ -7,7 +7,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import SQLAlchemyError
 
 from study_coach.main import app
-from study_coach.repositories.study_sessions import ArticleNotFound, IdempotencyConflict
+from study_coach.exceptions import IdempotencyConflict
+from study_coach.repositories.study_sessions import ArticleNotFound
 
 ARTICLE_ID = "6138fc2e-e324-4f9f-b260-2863725a5261"
 
