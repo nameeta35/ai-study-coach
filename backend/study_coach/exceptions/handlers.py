@@ -1,7 +1,7 @@
 from fastapi import Request, status
 from fastapi.responses import JSONResponse
 
-from study_coach.exceptions import IdempotencyConflict
+from .idempotency_conflict import IdempotencyConflict
 
 
 async def handle_idempotency_conflict(

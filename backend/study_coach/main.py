@@ -1,8 +1,8 @@
 from fastapi import FastAPI
 
 from study_coach.article_library.router import router as articles_router
-from study_coach.exception_handlers import handle_idempotency_conflict
 from study_coach.exceptions import IdempotencyConflict
+from study_coach.exceptions.handlers import handle_idempotency_conflict
 from study_coach.routers.study_sessions import router as sessions_router
 
 app = FastAPI(title="Study Coach")
