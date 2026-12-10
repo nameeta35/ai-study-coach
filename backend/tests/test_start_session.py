@@ -21,7 +21,7 @@ class StartSessionTest(TestCase):
             "STUDY_COACH_DEV_LEARNER_ID": "local-learner",
         }))
         self.start_session = self.enterContext(
-            patch("study_coach.study_sessions.router.start_session")
+            patch("study_coach.routers.study_sessions.start_session")
         )
 
     def test_starts_session_for_configured_learner(self):
