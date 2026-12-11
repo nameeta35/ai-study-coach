@@ -2,7 +2,7 @@
 
 Use Python 3.12 for the API and Docker Compose v2 for PostgreSQL.
 
-## Install dependencies and run the test
+## Install the package and run checks
 
 Open a terminal at the repository root.
 
@@ -10,15 +10,18 @@ Open a terminal at the repository root.
 python3.12 --version
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r backend/requirements-dev.txt
-(cd backend && python -m unittest discover -s tests -v)
+python -m pip install "./backend[dev]"
+pre-commit install
+(cd backend && ruff check . && ruff format --check . && mypy && python -m pytest -v)
 ```
 
 If the Codespace exposes Python 3.12 as `python`, check with `python --version`
 and use `python -m venv .venv` to create the environment.
 
-Expect `test_health_returns_ok ... ok`. The test calls the API in-process
-and runs independently of Uvicorn and PostgreSQL.
+The test suite imports the installed package from the virtual environment.
+After editing backend source, reinstall with `python -m pip install "./backend[dev]"`
+or use `python -m pip install -e "./backend[dev]"` for local iteration.
+The pre-commit hook runs Ruff on changed Python files.
 
 ## Start the API and check its health
 
@@ -62,12 +65,13 @@ dependencies from the repository root. The initial Alembic migration creates
 the article tables with UUID article IDs and seeds the starter article.
 
 ```sh
-python -m pip install -r backend/requirements-dev.txt
+python -m pip install "./backend[dev]"
 export DATABASE_URL=postgresql://study_coach:study_coach_dev@127.0.0.1:5432/study_coach
 python -m alembic -c backend/alembic.ini upgrade head
 ```
 
-Use the same database URL when starting the API.
+Use the same database URL when starting the API. The app loads both environment
+settings at startup. Restart it after changing either setting.
 
 ```sh
 export STUDY_COACH_DEV_LEARNER_ID=local-learner
@@ -116,7 +120,7 @@ repository root, activate the virtual environment and run:
 source .venv/bin/activate
 cd backend
 STUDY_COACH_TEST_DATABASE_URL='postgresql://study_coach:study_coach_dev@127.0.0.1:5432/study_coach' \
-  python -m unittest discover -s tests -v
+  python -m pytest -v
 ```
 
 The URL above points to the local Compose database. Use it when that database

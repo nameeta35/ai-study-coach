@@ -1,13 +1,12 @@
 import logging
-import os
 from typing import Annotated
 
-from fastapi import APIRouter, Header, HTTPException, status
+from fastapi import APIRouter, Header, HTTPException, Request, status
 
-from study_coach.exceptions import ArticleNotFound, DatabaseException
+from study_coach.config import Settings
+from study_coach.errors import ArticleNotFound, DatabaseException
 from study_coach.repositories.study_sessions import start_session
-from study_coach.schemas.start_session_request import StartSessionRequest
-from study_coach.schemas.start_session_response import StartSessionResponse
+from study_coach.schemas.sessions import StartSessionRequest, StartSessionResponse
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -16,12 +15,14 @@ logger = logging.getLogger(__name__)
 @router.post("/sessions", status_code=status.HTTP_201_CREATED)
 def create_session(
     request: StartSessionRequest,
+    http_request: Request,
     idempotency_key: Annotated[
         str, Header(alias="Idempotency-Key", min_length=1, max_length=255, pattern=r"^[!-~]+$")
     ],
 ) -> StartSessionResponse:
-    database_url = os.getenv("DATABASE_URL")
-    learner_id = os.getenv("STUDY_COACH_DEV_LEARNER_ID")
+    settings: Settings = http_request.app.state.settings
+    database_url = settings.database_url
+    learner_id = settings.study_coach_dev_learner_id
     if not database_url or not learner_id:
         raise HTTPException(status_code=503, detail="Study sessions are not configured")
 
