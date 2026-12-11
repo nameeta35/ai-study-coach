@@ -8,8 +8,8 @@ from sqlalchemy import delete, event, select
 from sqlalchemy.orm import Session
 
 from study_coach.db import database_engine
+from study_coach.errors import DatabaseException, IdempotencyConflict
 from study_coach.models import LibraryEntry, StudySession
-from study_coach.exceptions import DatabaseException, IdempotencyConflict
 from study_coach.repositories.study_sessions import start_session
 
 DATABASE_URL = os.getenv("STUDY_COACH_TEST_DATABASE_URL")
@@ -71,7 +71,7 @@ class StartSessionPostgresTest(TestCase):
             event.remove(self.engine, "before_cursor_execute", fail_library_insert)
 
         with Session(self.engine) as db:
-            self.assertIsNone(db.scalar(
-                select(StudySession.id).where(StudySession.learner_id == self.learner_id)
-            ))
+            self.assertIsNone(
+                db.scalar(select(StudySession.id).where(StudySession.learner_id == self.learner_id))
+            )
             self.assertIsNone(db.get(LibraryEntry, (self.learner_id, STARTER_ID)))

@@ -5,7 +5,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from study_coach.db import database_engine
-from study_coach.exceptions import ArticleNotFound, IdempotencyConflict
+from study_coach.errors import ArticleNotFound, IdempotencyConflict
 from study_coach.models import ArticleRecord, LibraryEntry, StudySession
 
 

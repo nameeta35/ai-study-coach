@@ -12,7 +12,9 @@ class StudySession(Base):
         UniqueConstraint("learner_id", "idempotency_key", name="uq_study_session_learner_key"),
     )
 
-    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, server_default=text("gen_random_uuid()"))
+    id: Mapped[UUID] = mapped_column(
+        Uuid, primary_key=True, server_default=text("gen_random_uuid()")
+    )
     learner_id: Mapped[str] = mapped_column(Text)
     article_id: Mapped[UUID] = mapped_column(ForeignKey("articles.id"))
     idempotency_key: Mapped[str] = mapped_column(String(255))
