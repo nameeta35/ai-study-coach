@@ -2,9 +2,9 @@ import logging
 import os
 
 from fastapi import APIRouter, HTTPException
-from sqlalchemy.exc import SQLAlchemyError
 
 from study_coach.article_library.schemas import ArticleResponse
+from study_coach.exceptions import DatabaseException
 from study_coach.repositories.article_library import list_library_articles
 
 router = APIRouter()
@@ -21,7 +21,7 @@ def list_articles() -> list[ArticleResponse]:
 
     try:
         articles = list_library_articles(database_url, learner_id)
-    except SQLAlchemyError as exc:
+    except DatabaseException as exc:
         logger.warning("Article library query failed (%s)", type(exc).__name__)
         raise HTTPException(status_code=503, detail="Article library is unavailable") from exc
 
