@@ -17,7 +17,8 @@ class ArticleLibraryTest(TestCase):
             patch.dict(
                 os.environ,
                 {
-                    "DATABASE_URL": "postgresql://localhost/study_coach",
+                    "APP_ENV": "test",
+                    "STUDY_COACH_TEST_DATABASE_URL": "postgresql://localhost/study_coach_test",
                     "STUDY_COACH_DEV_LEARNER_ID": "local-learner",
                 },
             )
@@ -41,7 +42,7 @@ class ArticleLibraryTest(TestCase):
             response.json(), [ArticleResponse.model_validate(article).model_dump(mode="json")]
         )
         list_library_articles.assert_called_once_with(
-            "postgresql://localhost/study_coach", "local-learner"
+            "postgresql://localhost/study_coach_test", "local-learner"
         )
 
     @patch(

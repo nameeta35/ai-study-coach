@@ -17,7 +17,8 @@ class StartSessionTest(TestCase):
             patch.dict(
                 os.environ,
                 {
-                    "DATABASE_URL": "postgresql://localhost/study_coach",
+                    "APP_ENV": "test",
+                    "STUDY_COACH_TEST_DATABASE_URL": "postgresql://localhost/study_coach_test",
                     "STUDY_COACH_DEV_LEARNER_ID": "local-learner",
                 },
             )
@@ -38,7 +39,10 @@ class StartSessionTest(TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json(), {"session_id": str(session_id)})
         self.start_session.assert_called_once_with(
-            os.environ["DATABASE_URL"], "local-learner", UUID(ARTICLE_ID), "start-1"
+            os.environ["STUDY_COACH_TEST_DATABASE_URL"],
+            "local-learner",
+            UUID(ARTICLE_ID),
+            "start-1",
         )
 
     def test_rejects_invalid_requests_before_database_access(self):

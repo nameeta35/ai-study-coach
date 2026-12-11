@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from study_coach.config import Settings
+from study_coach.config import load_settings
 from study_coach.errors import IdempotencyConflict
 from study_coach.routers.exception_handlers import handle_idempotency_conflict
 from study_coach.routers.routes import router
@@ -11,7 +11,7 @@ from study_coach.routers.routes import router
 
 @asynccontextmanager
 async def _lifespan(application: FastAPI) -> AsyncIterator[None]:
-    application.state.settings = Settings()
+    application.state.settings = load_settings()
     yield
 
 
