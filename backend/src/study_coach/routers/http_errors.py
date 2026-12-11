@@ -20,3 +20,11 @@ class StudySessionsUnavailableError(HTTPException):
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Study sessions are unavailable",
         )
+
+
+class IdempotencyConflictError(HTTPException):
+    def __init__(self) -> None:
+        super().__init__(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This idempotency key was already used for a different request.",
+        )
