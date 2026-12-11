@@ -7,9 +7,9 @@ from study_coach.config import Settings
 from study_coach.errors import ArticleNotFound, DatabaseException
 from study_coach.repositories.study_sessions import start_session
 from study_coach.routers.http_errors import (
-    ArticleNotFoundHTTPError,
-    StudySessionsNotConfiguredHTTPError,
-    StudySessionsUnavailableHTTPError,
+    ArticleNotFoundError,
+    StudySessionsNotConfiguredError,
+    StudySessionsUnavailableError,
 )
 from study_coach.schemas.sessions import StartSessionRequest, StartSessionResponse
 
@@ -29,14 +29,14 @@ def create_session(
     database_url = settings.database_url
     learner_id = settings.study_coach_dev_learner_id
     if not database_url or not learner_id:
-        raise StudySessionsNotConfiguredHTTPError()
+        raise StudySessionsNotConfiguredError()
 
     try:
         session_id = start_session(database_url, learner_id, request.article_id, idempotency_key)
     except ArticleNotFound as exc:
-        raise ArticleNotFoundHTTPError() from exc
+        raise ArticleNotFoundError() from exc
     except DatabaseException as exc:
         logger.warning("Study session creation failed (%s)", type(exc).__name__)
-        raise StudySessionsUnavailableHTTPError() from exc
+        raise StudySessionsUnavailableError() from exc
 
     return StartSessionResponse(session_id=session_id)

@@ -1,12 +1,12 @@
 from fastapi import HTTPException, status
 
 
-class ArticleNotFoundHTTPError(HTTPException):
+class ArticleNotFoundError(HTTPException):
     def __init__(self) -> None:
         super().__init__(status_code=status.HTTP_404_NOT_FOUND, detail="Article not found")
 
 
-class StudySessionsNotConfiguredHTTPError(HTTPException):
+class StudySessionsNotConfiguredError(HTTPException):
     def __init__(self) -> None:
         super().__init__(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -14,7 +14,7 @@ class StudySessionsNotConfiguredHTTPError(HTTPException):
         )
 
 
-class StudySessionsUnavailableHTTPError(HTTPException):
+class StudySessionsUnavailableError(HTTPException):
     def __init__(self) -> None:
         super().__init__(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

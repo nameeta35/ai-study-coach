@@ -19,12 +19,20 @@ class Settings(BaseSettings):
             return self.test_database_url
         return self.primary_database_url
 
+    def require_database_url(self) -> str:
+        database_url = self.database_url
+        if database_url.strip():
+            return database_url
+        if self.app_env == "test":
+            raise ValueError("Set STUDY_COACH_TEST_DATABASE_URL in test mode")
+        if self.app_env == "prod":
+            raise ValueError("Set DATABASE_URL in production mode")
+        raise ValueError("Set DATABASE_URL before running migrations")
+
     @model_validator(mode="after")
     def require_environment_database(self) -> Self:
-        if self.app_env == "test" and not self.test_database_url.strip():
-            raise ValueError("Set STUDY_COACH_TEST_DATABASE_URL in test mode")
-        if self.app_env == "prod" and not self.primary_database_url.strip():
-            raise ValueError("Set DATABASE_URL in production mode")
+        if self.app_env != "local":
+            self.require_database_url()
         return self
 
 
