@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
 
-from study_coach.errors import ArticleNotFound, DatabaseException, IdempotencyConflict
+from study_coach.exceptions import ArticleNotFound, DatabaseUnavailable, IdempotencyConflict
 from study_coach.main import app
 
 ARTICLE_ID = "6138fc2e-e324-4f9f-b260-2863725a5261"
@@ -67,7 +67,11 @@ class StartSessionTest(TestCase):
                 409,
                 "This idempotency key was already used for a different request.",
             ),
-            (DatabaseException, 503, "Study sessions are unavailable"),
+            (
+                DatabaseUnavailable("Study sessions are unavailable"),
+                503,
+                "Study sessions are unavailable",
+            ),
         ):
             with self.subTest(exception=exception):
                 self.start_session.side_effect = exception
@@ -78,3 +82,14 @@ class StartSessionTest(TestCase):
                 )
                 self.assertEqual(response.status_code, status_code)
                 self.assertEqual(response.json(), {"detail": detail})
+
+    def test_unexpected_repository_error_uses_framework_500(self):
+        self.start_session.side_effect = RuntimeError("private implementation detail")
+        client = TestClient(app, raise_server_exceptions=False)
+
+        response = client.post(
+            "/sessions", json={"article_id": ARTICLE_ID}, headers={"Idempotency-Key": "start-1"}
+        )
+
+        self.assertEqual(response.status_code, 500)
+        self.assertNotIn("private implementation detail", response.text)

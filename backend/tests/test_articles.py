@@ -5,7 +5,7 @@ from uuid import UUID
 
 from fastapi.testclient import TestClient
 
-from study_coach.errors import DatabaseException
+from study_coach.exceptions import DatabaseUnavailable
 from study_coach.main import app
 from study_coach.models import ArticleRecord
 from study_coach.schemas.articles import ArticleResponse
@@ -46,7 +46,8 @@ class ArticleLibraryTest(TestCase):
         )
 
     @patch(
-        "study_coach.routers.article_library.list_library_articles", side_effect=DatabaseException
+        "study_coach.routers.article_library.list_library_articles",
+        side_effect=DatabaseUnavailable("Article library is unavailable"),
     )
     def test_database_failure_returns_service_unavailable(self, _list_library_articles):
         with TestClient(app) as client:

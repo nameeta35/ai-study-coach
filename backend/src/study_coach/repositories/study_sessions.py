@@ -2,10 +2,11 @@ from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.exc import DisconnectionError, InterfaceError, OperationalError
 from sqlalchemy.orm import Session
 
 from study_coach.db import database_engine
-from study_coach.errors import ArticleNotFound, IdempotencyConflict
+from study_coach.exceptions import ArticleNotFound, DatabaseUnavailable, IdempotencyConflict
 from study_coach.models import ArticleRecord, LibraryEntry, StudySession
 
 
@@ -13,34 +14,37 @@ def start_session(database_url: str, learner_id: str, article_id: UUID, key: str
     existing_session = select(StudySession).where(
         StudySession.learner_id == learner_id, StudySession.idempotency_key == key
     )
-    with Session(database_engine(database_url)) as db, db.begin():
-        existing = db.scalar(existing_session)
-        if existing is None:
-            article = db.get(ArticleRecord, article_id)
-            if article is None:
-                raise ArticleNotFound
-            if not article.is_starter:
-                saved_entry = db.get(LibraryEntry, (learner_id, article_id))
-                if saved_entry is None:
+    try:
+        with Session(database_engine(database_url)) as db, db.begin():
+            existing = db.scalar(existing_session)
+            if existing is None:
+                article = db.get(ArticleRecord, article_id)
+                if article is None:
                     raise ArticleNotFound
+                if not article.is_starter:
+                    saved_entry = db.get(LibraryEntry, (learner_id, article_id))
+                    if saved_entry is None:
+                        raise ArticleNotFound
 
-            session_id = db.scalar(
-                insert(StudySession)
-                .values(learner_id=learner_id, article_id=article_id, idempotency_key=key)
-                .on_conflict_do_nothing(index_elements=["learner_id", "idempotency_key"])
-                .returning(StudySession.id)
-            )
-            if session_id is not None:
-                db.execute(
-                    insert(LibraryEntry)
-                    .values(learner_id=learner_id, article_id=article_id)
-                    .on_conflict_do_nothing(index_elements=["learner_id", "article_id"])
+                session_id = db.scalar(
+                    insert(StudySession)
+                    .values(learner_id=learner_id, article_id=article_id, idempotency_key=key)
+                    .on_conflict_do_nothing(index_elements=["learner_id", "idempotency_key"])
+                    .returning(StudySession.id)
                 )
-                return session_id
+                if session_id is not None:
+                    db.execute(
+                        insert(LibraryEntry)
+                        .values(learner_id=learner_id, article_id=article_id)
+                        .on_conflict_do_nothing(index_elements=["learner_id", "article_id"])
+                    )
+                    return session_id
 
-            # Read the committed winner in a new statement under PostgreSQL READ COMMITTED.
-            existing = db.execute(existing_session).scalar_one()
+                # Read the committed winner in a new statement under PostgreSQL READ COMMITTED.
+                existing = db.execute(existing_session).scalar_one()
 
-        if existing.article_id != article_id:
-            raise IdempotencyConflict
-        return existing.id
+            if existing.article_id != article_id:
+                raise IdempotencyConflict
+            return existing.id
+    except (DisconnectionError, InterfaceError, OperationalError) as exc:
+        raise DatabaseUnavailable("Study sessions are unavailable") from exc
