@@ -1,0 +1,15 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: Ruff lint and import sorting
+        entry: ruff check --config backend/pyproject.toml --fix
+        language: system
+        types: [python]
+        files: ^backend/
+      - id: ruff-format
+        name: Ruff formatting
+        entry: ruff format --config backend/pyproject.toml
+        language: system
+        types: [python]
+        files: ^backend/
