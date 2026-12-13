@@ -9,3 +9,11 @@ class StartSessionRequest(BaseModel):
 
 class StartSessionResponse(BaseModel):
     session_id: UUID
+
+
+class SessionResponse(BaseModel):
+    session_id: UUID
+    article_id: UUID
+    stage: str
+    mental_map: dict[str, str]
+    recall_questions: list[str]

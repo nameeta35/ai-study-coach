@@ -12,6 +12,7 @@ from study_coach.exceptions import (
     DatabaseUnavailable,
     FeatureNotConfigured,
     IdempotencyConflict,
+    SessionNotFound,
 )
 from study_coach.routers.routes import router
 
@@ -28,6 +29,7 @@ app.include_router(router)
 
 logger = logging.getLogger(__name__)
 _ERROR_STATUS = {
+    SessionNotFound: status.HTTP_404_NOT_FOUND,
     ArticleNotFound: status.HTTP_404_NOT_FOUND,
     IdempotencyConflict: status.HTTP_409_CONFLICT,
     DatabaseUnavailable: status.HTTP_503_SERVICE_UNAVAILABLE,

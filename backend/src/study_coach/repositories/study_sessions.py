@@ -6,8 +6,15 @@ from sqlalchemy.exc import DisconnectionError, InterfaceError, OperationalError
 from sqlalchemy.orm import Session
 
 from study_coach.db import database_engine
-from study_coach.exceptions import ArticleNotFound, DatabaseUnavailable, IdempotencyConflict
+from study_coach.exceptions import (
+    ArticleNotFound,
+    DatabaseUnavailable,
+    FeatureNotConfigured,
+    IdempotencyConflict,
+    SessionNotFound,
+)
 from study_coach.models import ArticleRecord, LibraryEntry, StudySession
+from study_coach.models.study_session import StudyContent
 
 
 def start_session(database_url: str, learner_id: str, article_id: UUID, key: str) -> UUID:
@@ -48,3 +55,25 @@ def start_session(database_url: str, learner_id: str, article_id: UUID, key: str
             return existing.id
     except (DisconnectionError, InterfaceError, OperationalError) as exc:
         raise DatabaseUnavailable("Study sessions are unavailable") from exc
+
+
+def load_session(
+    database_url: str, learner_id: str, session_id: UUID
+) -> tuple[StudySession, StudyContent]:
+    query = (
+        select(StudySession, StudyContent)
+        .outerjoin(StudyContent, StudyContent.article_id == StudySession.article_id)
+        .where(StudySession.id == session_id, StudySession.learner_id == learner_id)
+    )
+    try:
+        with Session(database_engine(database_url)) as db:
+            row = db.execute(query).one_or_none()
+    except (DisconnectionError, InterfaceError, OperationalError) as exc:
+        raise DatabaseUnavailable("Study sessions are unavailable") from exc
+
+    if row is None:
+        raise SessionNotFound
+    session, content = row
+    if content is None:
+        raise FeatureNotConfigured("Study content is unavailable")
+    return session, content
