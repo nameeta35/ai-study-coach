@@ -3,7 +3,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import DisconnectionError, InterfaceError, OperationalError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from study_coach.db import database_engine
 from study_coach.exceptions import (
@@ -62,12 +62,13 @@ def load_session(
 ) -> tuple[StudySession, StudyContent]:
     query = (
         select(StudySession, StudyContent)
+        .options(joinedload(StudyContent.recall_questions))
         .outerjoin(StudyContent, StudyContent.article_id == StudySession.article_id)
         .where(StudySession.id == session_id, StudySession.learner_id == learner_id)
     )
     try:
         with Session(database_engine(database_url)) as db:
-            row = db.execute(query).one_or_none()
+            row = db.execute(query).unique().one_or_none()
     except (DisconnectionError, InterfaceError, OperationalError) as exc:
         raise DatabaseUnavailable("Study sessions are unavailable") from exc
 

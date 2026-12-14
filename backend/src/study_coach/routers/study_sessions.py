@@ -6,7 +6,12 @@ from fastapi import APIRouter, Header, Request, status
 from study_coach.config import Settings
 from study_coach.exceptions import FeatureNotConfigured
 from study_coach.repositories.study_sessions import load_session, start_session
-from study_coach.schemas.sessions import SessionResponse, StartSessionRequest, StartSessionResponse
+from study_coach.schemas.sessions import (
+    RecallQuestionResponse,
+    SessionResponse,
+    StartSessionRequest,
+    StartSessionResponse,
+)
 
 router = APIRouter()
 
@@ -33,7 +38,10 @@ def get_session(session_id: UUID, request: Request) -> SessionResponse:
         article_id=session.article_id,
         stage=session.stage,
         mental_map=content.mental_map,
-        recall_questions=content.recall_questions,
+        recall_questions=[
+            RecallQuestionResponse(id=q.id, question_text=q.question_text)
+            for q in content.recall_questions
+        ],
     )
 
 
