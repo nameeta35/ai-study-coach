@@ -10,9 +10,9 @@ Practical engineering scenarios help reinforce what they’ve learned and give t
 
 ## MVP roadmap
 
-| Milestone | Planned experience |
-| --- | --- |
-| 1. Open and resume a study session | Use a starter article start a session, view its authored mental map, and return to the same session after refreshing. |
+| Milestone | Planned experience | Status |
+| --- | --- | --- |
+| 1. Open and resume a study session | Use a starter article start a session, view its authored mental map, and return to the same session after refreshing. | Completed |
 | 2. Practice active recall | Submit three open-ended answers and see rubric-based feedback on one priority gap, when identified. |
 | 3. Apply the concept | Work through an authored troubleshooting scenario selected from the recall assessment and get feedback on the reasoning. |
 | 4. Review later | Answer a fresh question about the same concept in a different context. |
