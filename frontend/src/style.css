@@ -53,3 +53,10 @@ button {
   border: none;
   border-radius: 0.4rem;
 }
+li button {
+  margin-top: 1rem;
+}
+button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
