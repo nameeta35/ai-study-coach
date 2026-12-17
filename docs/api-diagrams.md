@@ -1,6 +1,6 @@
 # MVP API flow diagrams
 
-These diagrams illustrate the six [proposed API contracts](api.md). Submission requests acknowledge a committed answer and grading job. If the model times out, the worker records `retryable_failed` and the session endpoint still returns the saved answer.
+These diagrams illustrate the six [API contracts](api.md). Submission requests acknowledge a committed answer and grading job. On a transient model timeout with retries remaining, the worker records `retryable_failed` and the session endpoint still returns the saved answer.
 
 ## 1. Open the article library
 
@@ -60,19 +60,54 @@ sequenceDiagram
     participant UI as React UI
     participant API as Backend API
     participant DB as PostgreSQL
-    participant W as Grading worker
-    participant M as Hosted model
     UI->>API: Submit answers and idempotency key
-    API->>DB: Save recall submission and grading job together
-    DB-->>API: Commit
-    API-->>UI: 202 Accepted with pending status
-    W->>DB: Claim job and load answers and rubric
-    W->>M: Grade recall answers
-    M-->>W: Feedback and priority gap if identified
-    W->>DB: Save feedback and selected scenario together
+    API->>DB: Check ownership, question IDs and key
+    alt New valid submission
+        API->>DB: Commit attempt, answers and job together
+        DB-->>API: Committed
+        API-->>UI: 202 Accepted, attempt ID and pending
+    else Identical replay
+        API-->>UI: Existing attempt and current status
+    else Same key with different answers
+        API-->>UI: 409 Conflict
+    end
 ```
 
-The worker selects an authored scenario based on the assessment. The UI retrieves feedback and the assignment through the session endpoint.
+### Milestone 2 proposal — grading after commit
+
+The worker can claim a committed job independently of the HTTP response. The agent uses the [internal tools](api.md#internal-mcp-tools) only when it needs more context.
+
+```mermaid
+sequenceDiagram
+    participant W as Python worker
+    participant DB as PostgreSQL
+    participant A as Evaluation Agent
+    participant M as FastMCP
+    participant S as Shared services
+    W->>DB: Lease job and load saved inputs
+    DB-->>W: Commit lease and release row lock
+    W->>M: Launch with trusted attempt scope
+    W->>A: Evaluate answers against authored rubric
+    opt Additional context needed
+        A->>M: Read via worker MCP client over stdio
+        M->>S: Check scope and request lesson context
+        S->>DB: Read authorized records
+        DB-->>S: Scoped data
+        S-->>M: Allowed fields
+        M-->>A: Tool result
+    end
+    A-->>W: Structured assessment or error
+    W->>M: Close subprocess
+    alt Valid result and current lease
+        W->>DB: Commit feedback and completed status
+    else Error or invalid result with current lease
+        W->>DB: Mark retryable_failed with backoff or failed at limit
+    else Lease lost
+        W->>W: Discard stale result
+    end
+```
+
+React polls the session read in section 3. The API can return saved answers during a model outage. Scenario assignment in section 5 is a later milestone.
 
 ## 5. Submit a scenario response
 
