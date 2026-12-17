@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { StartStudy } from "../sessions/StartStudy";
 import { fetchArticles, type Article } from "./articlesApi";
 
 export function Library() {
@@ -48,6 +49,7 @@ export function Library() {
               <a href={article.url} target="_blank" rel="noopener noreferrer">
                 {article.title} <span aria-hidden="true">↗</span>
               </a>
+              {article.is_starter && <StartStudy articleId={article.id} />}
             </li>
           ))}
         </ul>

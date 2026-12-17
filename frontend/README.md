@@ -21,3 +21,11 @@ Keep feature code and tests together under `src/features/`. In `library/`,
 `articlesApi.ts` validates the response and article URLs. `Library.tsx` manages
 loading, retries, and rendering. Run `npm run format` to apply Prettier.
 The build checks strict TypeScript before bundling.
+
+## Start and resume
+
+Keep FastAPI running on port 8000. Vite proxies both `/articles` and `/sessions`.
+Select **Start Study** on the Kubernetes starter. The URL ends in
+`#session=<uuid>`. Refresh to reload the same three probe explanations.
+The browser sends a GET on refresh. A failed start can be retried with the
+same idempotency key while the button remains mounted.
