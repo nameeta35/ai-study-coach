@@ -1,13 +1,30 @@
 body {
   background: #f7f8f5;
   color: #172d2b;
-  font: 1rem/1.5 system-ui, sans-serif;
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
   margin: 0;
 }
-main { max-width: 48rem; margin: auto; padding: 2rem 6vw; }
-header { font-weight: 700; color: #126452; }
-h1 { font: 500 clamp(2rem, 6vw, 3.5rem) Georgia, serif; margin: 3rem 0 1.5rem; }
-ul { list-style: none; padding: 0; }
+main {
+  max-width: 48rem;
+  margin: auto;
+  padding: 2rem 6vw;
+}
+header {
+  font-weight: 700;
+  color: #126452;
+}
+h1 {
+  font:
+    500 clamp(2rem, 6vw, 3.5rem) Georgia,
+    serif;
+  margin: 3rem 0 1.5rem;
+}
+ul {
+  list-style: none;
+  padding: 0;
+}
 li {
   background: white;
   border: 1px solid #d6dfd9;
@@ -16,6 +33,23 @@ li {
   margin-bottom: 1rem;
   overflow-wrap: anywhere;
 }
-small { color: #50615e; }
-a { display: block; margin-top: 0.5rem; font-size: 1.3rem; font-weight: 600; color: #116253; text-underline-offset: 0.25em; }
-button { cursor: pointer; font: inherit; padding: 0.5rem 1rem; color: white; background: #116253; border: none; border-radius: 0.4rem; }
+small {
+  color: #50615e;
+}
+a {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #116253;
+  text-underline-offset: 0.25em;
+}
+button {
+  cursor: pointer;
+  font: inherit;
+  padding: 0.5rem 1rem;
+  color: white;
+  background: #116253;
+  border: none;
+  border-radius: 0.4rem;
+}
