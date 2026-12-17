@@ -15,7 +15,12 @@ afterEach(() => {
 });
 
 it("opens starter and saved articles from the library", async () => {
-  const saved = { ...starter, id: "saved", title: "Services", is_starter: false };
+  const saved = {
+    ...starter,
+    id: "saved",
+    title: "Services",
+    is_starter: false,
+  };
   const request = vi.fn().mockResolvedValue(Response.json([starter, saved]));
   vi.stubGlobal("fetch", request);
   render(<Library />);
@@ -29,18 +34,27 @@ it("opens starter and saved articles from the library", async () => {
 });
 
 it("retries a failed request and handles an empty library", async () => {
-  vi.stubGlobal("fetch", vi.fn()
-    .mockResolvedValueOnce(new Response(null, { status: 503 }))
-    .mockResolvedValueOnce(Response.json([])));
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(Response.json([])),
+  );
   render(<Library />);
   fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
   await screen.findByText("Your library is empty.");
 });
 
 it("rejects unsafe article URLs", async () => {
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
-    Response.json([{ ...starter, url: "javascript:alert(1)" }]),
-  ));
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValue(
+        Response.json([{ ...starter, url: "javascript:alert(1)" }]),
+      ),
+  );
   render(<Library />);
   await screen.findByRole("alert");
   expect(screen.queryByRole("link")).toBeNull();

@@ -1,34 +1,5 @@
 import { useEffect, useState } from "react";
-
-interface Article {
-  id: string;
-  title: string;
-  url: string;
-  is_starter: boolean;
-}
-
-function isArticle(value: unknown): value is Article {
-  if (!value || typeof value !== "object") return false;
-  const article = value as Partial<Article>;
-  return (
-    typeof article.id === "string" &&
-    typeof article.title === "string" &&
-    typeof article.is_starter === "boolean" &&
-    typeof article.url === "string" &&
-    URL.canParse(article.url) &&
-    ["http:", "https:"].includes(new URL(article.url).protocol)
-  );
-}
-
-async function fetchArticles(signal: AbortSignal): Promise<Article[]> {
-  const response = await fetch("/articles", { signal });
-  if (!response.ok) throw new Error("Library request failed");
-  const data: unknown = await response.json();
-  if (!Array.isArray(data) || !data.every(isArticle)) {
-    throw new Error("Invalid article data");
-  }
-  return data;
-}
+import { fetchArticles, type Article } from "./articlesApi";
 
 export function Library() {
   const [attempt, setAttempt] = useState(0);
@@ -38,8 +9,12 @@ export function Library() {
     const controller = new AbortController();
     const { signal } = controller;
     fetchArticles(signal).then(
-      (data) => { if (!signal.aborted) setArticles(data); },
-      () => { if (!signal.aborted) setArticles("error"); },
+      (data) => {
+        if (!signal.aborted) setArticles(data);
+      },
+      () => {
+        if (!signal.aborted) setArticles("error");
+      },
     );
     return () => controller.abort();
   }, [attempt]);
@@ -67,7 +42,8 @@ export function Library() {
           {articles.map((article) => (
             <li key={article.id}>
               <small>
-                {article.is_starter ? "Starter" : "Saved"} · {new URL(article.url).hostname}
+                {article.is_starter ? "Starter" : "Saved"} ·{" "}
+                {new URL(article.url).hostname}
               </small>
               <a href={article.url} target="_blank" rel="noopener noreferrer">
                 {article.title} <span aria-hidden="true">↗</span>
