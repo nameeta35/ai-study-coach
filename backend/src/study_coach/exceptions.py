@@ -18,3 +18,8 @@ class DatabaseUnavailable(ApplicationError):
 
 class FeatureNotConfigured(ApplicationError):
     """The feature is missing required runtime settings."""
+
+
+class SessionNotFound(ApplicationError):
+    def __init__(self) -> None:
+        super().__init__("Session not found")

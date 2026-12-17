@@ -5,13 +5,14 @@ from unittest import TestCase, skipUnless
 from uuid import UUID, uuid4
 
 from sqlalchemy import delete, event, select
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
 from study_coach.db import database_engine
-from study_coach.exceptions import DatabaseUnavailable, IdempotencyConflict
+from study_coach.exceptions import DatabaseUnavailable, IdempotencyConflict, SessionNotFound
 from study_coach.models import LibraryEntry, StudySession
-from study_coach.repositories.study_sessions import start_session
+from study_coach.models.study_session import RecallQuestion
+from study_coach.repositories.study_sessions import load_session, start_session
 
 DATABASE_URL = os.getenv("STUDY_COACH_TEST_DATABASE_URL")
 STARTER_ID = UUID("6138fc2e-e324-4f9f-b260-2863725a5261")
@@ -77,3 +78,30 @@ class StartSessionPostgresTest(TestCase):
                 db.scalar(select(StudySession.id).where(StudySession.learner_id == self.learner_id))
             )
             self.assertIsNone(db.get(LibraryEntry, (self.learner_id, STARTER_ID)))
+
+    def test_resume_is_repeatable_and_owner_scoped(self) -> None:
+        session_id = start_session(DATABASE_URL, self.learner_id, STARTER_ID, "resume")
+        snapshots = []
+        for _ in range(2):
+            session, content = load_session(DATABASE_URL, self.learner_id, session_id)
+            self.assertEqual(session.id, session_id)
+            self.assertEqual(session.stage, "mental_map")
+            self.assertEqual(content.article_id, STARTER_ID)
+            self.assertEqual(set(content.mental_map), {"startup", "readiness", "liveness"})
+            questions = content.recall_questions
+            self.assertEqual([q.position for q in questions], [1, 2, 3])
+            snapshots.append([(q.id, q.question_text) for q in questions])
+        self.assertEqual(snapshots[0], snapshots[1])
+        with self.assertRaises(SessionNotFound):
+            load_session(DATABASE_URL, "other", session_id)
+        with self.assertRaises(SessionNotFound):
+            load_session(DATABASE_URL, self.learner_id, uuid4())
+
+    def test_duplicate_article_position_is_rejected(self) -> None:
+        with Session(self.engine) as db:
+            db.add(RecallQuestion(article_id=STARTER_ID, position=1, question_text="Duplicate"))
+            with self.assertRaises(IntegrityError) as error:
+                db.flush()
+            self.assertEqual(
+                error.exception.orig.diag.constraint_name, "uq_question_article_position"
+            )
