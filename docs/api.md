@@ -1,6 +1,6 @@
 # MVP API contracts
 
-**Status: Proposed.** These six endpoints support the first study flow. Each request uses the signed-in learner’s identity. The API scopes library entries, sessions, and reviews to that learner.
+The library, session creation and initial session read are implemented. Recall grading and internal MCP tools are proposed for Milestone 2. Scenario and review flows follow later. Local development uses the configured learner ID. Production requests must use the authenticated learner’s identity. The API scopes library entries, sessions, and reviews to that learner.
 
 | Feature | Endpoint | Input | Output | PostgreSQL resources |
 | --- | --- | --- | --- | --- |
@@ -17,7 +17,9 @@ Start a session with `POST /sessions`, an `Idempotency-Key` header, and a body s
 
 `GET /sessions/session_123` initially returns the mental map and `recall_questions`, an ordered array of `{id, question_text}` objects. Use the returned UUIDs as answer keys. The number of prompts varies by article. After a submission, the same endpoint returns its grading status. When grading completes, the snapshot includes feedback and whatever is ready next: an assigned scenario, a review date, or a due review prompt with its ID.
 
-## Submit recall answers
+## Submit recall answers (proposed)
+
+IDs below are abbreviated for readability. Use actual UUIDs from the session response.
 
 ```http
 POST /sessions/session_123/recall-attempts
@@ -35,7 +37,49 @@ Idempotency-Key: recall-123
 }
 ```
 
-The first submission returns `202 Accepted` with `{"recall_attempt_id":"recall_456","status":"pending"}`. The UI can poll the session endpoint for feedback and the assigned scenario. Replaying an identical recall or scenario submission with the original key returns the saved submission and current status.
+The first submission returns `202 Accepted` with `{"recall_attempt_id":"recall_456","status":"pending"}`. Poll the session endpoint for feedback. Replaying an identical recall or scenario submission with the original key returns the saved submission and current status.
+
+Reuse of the key with different answers returns `409 Conflict`. Reject an unknown or incomplete set of question IDs with `422` before creating a job. Return `404` for absent or inaccessible sessions.
+
+### Polling for feedback
+
+The proposed session response adds a `recall_attempt` object after submission. The original answers remain available to the owner on refresh. Poll with backoff while `pending` or `retryable_failed`. Stop on `completed` or `failed`. The worker owns retries. Refreshing the page never resubmits answers.
+
+A separate one-question lesson could return this completed fragment.
+
+```json
+{
+  "recall_attempt": {
+    "recall_attempt_id": "recall_789",
+    "status": "completed",
+    "answers": {"q2": "Readiness failures restart the container."},
+    "results": [
+      {
+        "question_id": "q2",
+        "score": 0,
+        "feedback": "Readiness controls traffic. Repeated liveness failures can trigger a restart."
+      }
+    ],
+    "priority_gap": "readiness_vs_liveness"
+  }
+}
+```
+
+Return an empty results array until validation succeeds. Use `null` when there is no priority gap.
+
+## Internal MCP tools
+
+The worker supplies the scope when launching the server. All tools accept an empty object. The model cannot choose a learner, session or attempt. These tools add no REST routes. React continues to use FastAPI.
+
+| Tool | Read-only result | Rollout |
+| --- | --- | --- |
+| `get_article` | Current article ID, title and source URL | Initial |
+| `get_mental_map` | Authored concept explanations for this lesson | Initial |
+| `get_recall_questions` | Ordered question IDs and text for this lesson | Initial |
+| `get_recall_answers` | Saved answers keyed by question ID for this attempt | After answer persistence |
+| `get_previous_evaluations` | Bounded list of previous completed feedback for this learner and lesson | After evaluation persistence |
+
+Reject unexpected arguments. Deny missing or unauthorized scope without exposing record existence. Empty authorized history returns an empty list. See [worker responsibilities](architecture.md#read-only-context).
 
 ## Submit a follow-up answer
 
