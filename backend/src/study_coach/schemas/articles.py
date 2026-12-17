@@ -1,0 +1,12 @@
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict
+
+
+class ArticleResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    title: str
+    url: str
+    is_starter: bool
